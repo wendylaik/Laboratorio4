@@ -1,39 +1,77 @@
 import { Image } from 'expo-image';
+import { addDoc, collection } from 'firebase/firestore';
+import { useState } from 'react';
 import {
+  Alert,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useRouter } from 'expo-router';
+import { db } from '../service/firebaseConfig';
 
-export default function HomeScreen() {
+export default function RegistroScreen() {
+
+  const [nombre, setNombre] = useState('');
+  const [correo, setCorreo] = useState('');
+  const [contrasena, setContrasena] = useState('');
+  const router = useRouter();
+
+  const guardarUsuario = async () => {
+    try {
+
+      await addDoc(collection(db, 'user'), {
+        nombre,
+        correo,
+        contrasena,
+      });
+
+      Alert.alert('Éxito', 'Usuario registrado');
+
+      setNombre('');
+      setCorreo('');
+      setContrasena('');
+
+      router.replace('/');
+
+    } catch (error) {
+      console.log(error);
+      Alert.alert('Error', 'No se pudo registrar');
+    }
+  };
+
   return (
     <View style={styles.container}>
 
-      {/*Imagen*/}
       <Image
         source={require('@/assets/images/imagef.png')}
         style={styles.topImage}
         contentFit="cover"
       />
 
-      {/*cuadro gris*/}
       <View style={styles.card}>
         <Text style={styles.title}>Crear cuenta nueva</Text>
 
         <TextInput
           placeholder="Nombre completo"
+          value={nombre}
+          onChangeText={setNombre}
           style={styles.input}
         />
 
         <TextInput
           placeholder="Correo electrónico"
+          value={correo}
+          onChangeText={setCorreo}
           style={styles.input}
         />
 
         <TextInput
           placeholder="Contraseña"
+          value={contrasena}
+          onChangeText={setContrasena}
           secureTextEntry
           style={styles.input}
         />
@@ -44,9 +82,13 @@ export default function HomeScreen() {
           style={styles.input}
         />
 
-        <TouchableOpacity style={styles.button}>
+        <TouchableOpacity
+          style={styles.button}
+          onPress={guardarUsuario}
+        >
           <Text style={styles.buttonText}>Registrarse</Text>
         </TouchableOpacity>
+
       </View>
     </View>
   );

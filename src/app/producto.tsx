@@ -1,13 +1,49 @@
 import { Image } from 'expo-image';
+import { addDoc, collection } from 'firebase/firestore';
+import { useState } from 'react';
 import {
+  Alert,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useRouter } from 'expo-router';
 
-export default function ExplorerScreen() {
+import { db } from '../service/firebaseConfig';
+
+export default function ProductoScreen() {
+
+  const [nombre, setNombre] = useState('');
+  const [codigo, setCodigo] = useState('');
+  const [cantidad, setCantidad] = useState('');
+  const [fechaCaducidad, setFechaCaducidad] = useState('');
+  const router = useRouter();
+
+  const guardarProducto = async () => {
+    try {
+      await addDoc(collection(db, 'product'), {
+        nombre,
+        codigo,
+        cantidad,
+        fechaCaducidad,
+      });
+
+      Alert.alert('Éxito', 'Producto guardado');
+
+      setNombre('');
+      setCodigo('');
+      setCantidad('');
+      setFechaCaducidad('');
+
+      router.back();
+
+    } catch (error) {
+      Alert.alert('Error', 'No se pudo guardar');
+    }
+  };
+
   return (
     <View style={styles.container}>
 
@@ -22,27 +58,39 @@ export default function ExplorerScreen() {
 
         <TextInput
           placeholder="Nombre Producto"
+          value={nombre}
+          onChangeText={setNombre}
           style={styles.input}
         />
 
         <TextInput
           placeholder="Código Producto"
+          value={codigo}
+          onChangeText={setCodigo}
           style={styles.input}
         />
 
         <TextInput
           placeholder="Cantidad"
+          value={cantidad}
+          onChangeText={setCantidad}
           style={styles.input}
         />
 
         <TextInput
           placeholder="Fecha caducidad"
+          value={fechaCaducidad}
+          onChangeText={setFechaCaducidad}
           style={styles.input}
         />
 
-        <TouchableOpacity style={styles.button}>
+        <TouchableOpacity
+          style={styles.button}
+          onPress={guardarProducto}
+        >
           <Text style={styles.buttonText}>Guardar</Text>
         </TouchableOpacity>
+
       </View>
     </View>
   );
